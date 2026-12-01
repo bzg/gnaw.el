@@ -6,7 +6,7 @@
 ;; Maintainer: Bastien Guerry <bzg@gnu.org>
 ;; Keywords: mail, news
 ;; URL: https://codeberg.org/bzg/gnaw.el
-;; Version: 0.41.1
+;; Version: 0.42.0
 ;; Package-Requires: ((emacs "28.1") (transient "0.3.7"))
 
 ;; This file is not part of GNU Emacs.
@@ -83,7 +83,7 @@
   "Read and manage BONE reports shared with the gnaw CLI."
   :group 'mail)
 
-(defconst gnaw-version (or (package-get-version) "0.41.1")
+(defconst gnaw-version (or (package-get-version) "0.42.0")
   "Version of gnaw.el, read from its package header.")
 
 ;;;###autoload
@@ -2643,7 +2643,8 @@ them (see `gnaw-list--display-reports').")
   "Message-ids the last `gnaw-list-update' brought in, or nil.
 A hash table set by `gnaw-list-reload' when it tracks new reports:
 their rows show in `gnaw-new' face and the new: query key matches
-them, until the next update.")
+them, until the next update or until they are read (see
+`gnaw-list-mark-read').")
 
 (defvar-local gnaw-list--mark-index nil
   "Index of the Mark column among the active columns, nil when hidden.
@@ -2666,7 +2667,8 @@ Set by `gnaw--list-format'.")
   :group 'gnaw)
 
 (defface gnaw-new '((t :inherit font-lock-keyword-face))
-  "Face for the reports the last update brought in (see `gnaw-list-update')."
+  "Face for the unread reports the last update brought in.
+See `gnaw-list-update' and `gnaw-list-mark-read'."
   :group 'gnaw)
 
 (defface gnaw-missing '((t :inherit shadow :slant italic))
@@ -3817,6 +3819,7 @@ only through a query asking for them (see
     (define-key map (kbd "RET") #'gnaw-list-open)
     (define-key map (kbd "SPC") #'gnaw-list-open-other-window)
     (define-key map "b" #'gnaw-list-browse)
+    (define-key map "r" #'gnaw-list-mark-read)
     (define-key map "w" #'gnaw-list-copy-archive-url)
     (define-key map "L" #'gnaw-list-store-link)
     (define-key map [mouse-2] #'gnaw-list-mouse-open)
@@ -3869,6 +3872,7 @@ only through a query asking for them (see
     ["Follow mode" gnaw-list-follow-mode
      :style toggle :selected gnaw-list-follow-mode]
     ["Browse archived page" gnaw-list-browse]
+    ["Mark as read" gnaw-list-mark-read]
     ["Copy archive URL" gnaw-list-copy-archive-url]
     ["Store Org link" gnaw-list-store-link]
     "--"
@@ -4275,7 +4279,7 @@ With a prefix argument FORCE, re-download sources unconditionally.
 Emacs stays responsive while the sources download; the list reloads
 itself once the update finished.  The reports it brings in show in
 `gnaw-new' face, and the new: query key keeps them, until the next
-update."
+update or until they are read (see `gnaw-list-mark-read')."
   (interactive "P")
   (let ((buf (current-buffer)))
     (gnaw-update force
@@ -4437,11 +4441,38 @@ them; with three, add that exclusion to the active filter (AND)."
   "Return the (MID . INFO) pair at point, or signal an error."
   (or (tabulated-list-get-id) (user-error "No report at point")))
 
+(defun gnaw-list--mark-read (mid)
+  "Drop the new mark of the report MID, whose row is at point.
+Redraw the row so it loses the `gnaw-new' face."
+  (when (and gnaw-list--new-mids (gethash mid gnaw-list--new-mids))
+    (remhash mid gnaw-list--new-mids)
+    (when-let* ((p (tabulated-list-get-id))
+                ((equal (car p) mid)))
+      (gnaw-list--redraw-row p))))
+
+(defun gnaw-list--read (pair)
+  "Open the email of report PAIR, a (MID . INFO), and mark it read.
+The report stays new when opening its email fails."
+  (let ((buf (current-buffer)))
+    (gnaw-read-message (car pair) (cdr pair))
+    (with-current-buffer buf
+      (gnaw-list--mark-read (car pair)))))
+
 (defun gnaw-list-open ()
-  "Open the email of the report at point."
+  "Open the email of the report at point and mark the report read."
   (interactive)
-  (let ((p (gnaw-list--current)))
-    (gnaw-read-message (car p) (cdr p))))
+  (gnaw-list--read (gnaw-list--current)))
+
+(defun gnaw-list-mark-read ()
+  "Mark the report at point read, then move down.
+A read report loses the `gnaw-new' face the last update gave it and
+no longer matches the new: query key; reading its email or its web
+page does the same.  A row stays listed under a new: filter until
+the list is rendered again.  Moving down keeps point on its column."
+  (interactive)
+  (let ((col (current-column)))
+    (gnaw-list--mark-read (car (gnaw-list--current)))
+    (gnaw-list--forward-row col)))
 
 (defun gnaw-list-mouse-open (event)
   "Open the email of the report clicked in EVENT."
@@ -4456,9 +4487,10 @@ them; with three, add that exclusion to the active filter (AND)."
         (user-error "No archive URL for this report"))))
 
 (defun gnaw-list-browse ()
-  "Browse the archived web page of the report at point."
+  "Browse the archived web page of the report at point; mark it read."
   (interactive)
-  (browse-url (gnaw-list--archive-url)))
+  (browse-url (gnaw-list--archive-url))
+  (gnaw-list--mark-read (car (gnaw-list--current))))
 
 (defun gnaw-list-copy-archive-url ()
   "Copy the archived web page URL of the report at point to the kill ring."
@@ -4521,7 +4553,7 @@ with clients that display asynchronously (mu4e): when no buffer has
 appeared yet, the frame is left for the client to fill.  An existing
 two-window split is reused rather than rebuilt."
   (let ((list-buf (current-buffer)))
-    (gnaw-read-message (car pair) (cdr pair))
+    (gnaw-list--read pair)
     (let* ((selected (window-buffer (selected-window)))
            (mail-buf (or (and (provided-mode-derived-p
                                (buffer-local-value 'major-mode selected)
@@ -5134,6 +5166,7 @@ argument FLIP, reverse the criterion's natural order."
      (gnaw-list-open "open report's mail")
      (gnaw-list-open-other-window "display mail in another window")
      (gnaw-list-browse "browse report's web page")
+     (gnaw-list-mark-read "mark as read, like reading does")
      (gnaw-list-copy-archive-url "copy report's web page URL")
      (gnaw-list-store-link "store an Org link to this report")
      (gnaw-list-follow-mode "toggle follow mode (always show mail at point)"))

@@ -225,7 +225,8 @@ Reading and following:
 - {{{kbd(RET)}}} (~gnaw-list-open~) ::
   #+findex: gnaw-list-open
   Open the report's email (see [[*Reading Messages]]); so does
-  {{{kbd(mouse-2)}}} on a row.
+  {{{kbd(mouse-2)}}} on a row. Opening a report marks it read (see
+  {{{kbd(r)}}} below).
 
 - {{{kbd(SPC)}}} (~gnaw-list-open-other-window~) ::
   #+findex: gnaw-list-open-other-window
@@ -235,6 +236,13 @@ Reading and following:
 - {{{kbd(b)}}} (~gnaw-list-browse~) ::
   #+findex: gnaw-list-browse
   Browse the report's archived web page.
+
+- {{{kbd(r)}}} (~gnaw-list-mark-read~) ::
+  #+findex: gnaw-list-mark-read
+  Mark the report read, then move to the next row: it loses the
+  ~gnaw-new~ face the last update gave it and no longer matches
+  =new:*=. Reading a report with {{{kbd(RET)}}}, {{{kbd(SPC)}}}, {{{kbd(b)}}} or the
+  follow mode does the same.
 
 - {{{kbd(w)}}} (~gnaw-list-copy-archive-url~) ::
   #+findex: gnaw-list-copy-archive-url
@@ -388,7 +396,8 @@ Refreshing and help:
   Refresh the remote cache in the background, then reload once the
   download finishes; Emacs stays responsive meanwhile. The reports
   the update brought in show in the ~gnaw-new~ face, the closing
-  message counts them, and =new:*= lists them, until the next update.
+  message counts them, and =new:*= lists them, until the next update
+  or until you read them (see {{{kbd(r)}}}).
   With {{{kbd(C-u)}}}, re-download every source, even unchanged ones.
 
 - {{{kbd(h)}}}, {{{kbd(?)}}} (~gnaw-show-help~) ::
@@ -521,7 +530,7 @@ then {{{kbd(RET)}}}) clears it.
 | =mid:<...>=                  | =m:=       | message-id                                |
 | =acked:bzg= =owned:*= =closed:*= | =a: o: c:= | by person (or =*= for any)                  |
 | =urgent:*= =important:false=   | =u: i:=    | priority bits (set or not)                |
-| =new:*=                      | =n:=       | brought in by the last update (=G=)         |
+| =new:*=                      | =n:=       | brought in by the last update (=G=), unread |
 | =flags:AO=                   | =F:=       | Flags letters, all required (A O C R E S) |
 | =att:~+=                     | =A:=       | Att glyphs, all required (. ~ + x @ #)    |
 | =date:3d= =date:A..B=          | =d:=       | created (durations =Nd/Nw/Nm=, ranges)      |
@@ -978,8 +987,8 @@ The list cells inherit standard faces (~gnaw-type-bug~, ~gnaw-type-patch~,
 ~gnaw-type-other~, ~gnaw-date~, ~gnaw-acked~, ~gnaw-owned~, ~gnaw-votes~), so
 colors follow your theme. Whole-row faces override them: ~gnaw-sticky~
 (bold), ~gnaw-dismissed~ (dimmed), ~gnaw-flagged~ (struck through),
-~gnaw-closed~ (italic), ~gnaw-new~ for the reports the last update brought
-in and ~gnaw-missing~ for the placeholder rows of related reports.
+~gnaw-closed~ (italic), ~gnaw-new~ for the unread reports the last update
+brought in and ~gnaw-missing~ for the placeholder rows of related reports.
 {{{kbd(M-x customize-group RET gnaw)}}} lists them all.
 
 * The Front-end API
