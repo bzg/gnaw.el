@@ -20,7 +20,7 @@ or dismissed. =gnaw.el= is also the data layer of the [[https://codeberg.org/bzg
 [[file:gnaw.png]]
 #+caption: Gnaw summary
 
-* Installation
+** Installation
 
 =gnaw.el= requires Emacs 28.1 or later. On Emacs 30 or later, install it
 with =package-vc=, along with its Info manual (=C-h i m gnaw RET=):
@@ -36,7 +36,7 @@ with =package-vc=, along with its Info manual (=C-h i m gnaw RET=):
 
 Update later with =M-x package-vc-upgrade RET gnaw RET=.
 
-* Getting started
+** Getting started
 
 =M-x gnaw= opens the report browser. On the first run, it asks for a
 source URL, the local git repositories where its patches apply, and
@@ -57,12 +57,12 @@ or write =~/.config/gnaw/config.edn= directly:
 In the browser, =h= lists all the key bindings and =/= filters the list
 with =key:value= tokens.
 
-* Documentation
+** Documentation
 
 The [[file:doc/gnaw.org][Gnaw manual]] covers everything else. Build it with =make info= or
 =make pdf= (this needs Emacs 29 or later, =makeinfo= and =texi2pdf=).
 
-* Contributing
+** Contributing
 
 - Send a [[mailto:~bzg/boneyard@lists.sr.ht][bug report]] with =[BUG] gnaw.el: <SHORT EXPLICIT BUG DESCRIPTION>=
 - Send a [[mailto:~bzg/boneyard@lists.sr.ht][patch]] with =[PATCH] gnaw.el: <COMMIT SUMMARY>=
@@ -71,7 +71,7 @@ The [[file:doc/gnaw.org][Gnaw manual]] covers everything else. Build it with =ma
 
 You can also [[mailto:bzg@bzg.fr][send me an email]] and support my work on [[https://liberapay.com/bzg/][liberapay]].
 
-* Intentional Versioning
+** Intentional Versioning
 
 This project uses [[https://intver.org][Intentional Versioning]], with three audiences:
 
@@ -79,7 +79,7 @@ This project uses [[https://intver.org][Intentional Versioning]], with three aud
 - =y=: indirect users, via the front-ends
 - =z=: contributors to the codebase
 
-* License
+** License
 
 Copyright © 2026 Bastien Guerry
 
